@@ -1,0 +1,30 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "git_docker_release"
+
+def usage
+  warn "Usage: git-docker-release tag|release"
+  warn "  tag     — interactive RC / production tagging (reads .release.yml for branch names)"
+  warn "  release — build assets, docker image, push to registry (requires tag on HEAD)"
+  exit 1
+end
+
+usage if ARGV.empty?
+
+case ARGV[0]
+when "tag"
+  cfg = GitDockerRelease::Config.load
+  GitDockerRelease::TagInteractive.run(
+    rc_branch: cfg.dig("branches", "rc") || "staging",
+    production_branch: cfg.dig("branches", "production") || "master",
+    remote: cfg.dig("git", "remote") || "origin"
+  )
+when "release"
+  GitDockerRelease::ReleaseRunner.run!
+when "-h", "--help"
+  usage
+else
+  warn "Unknown command: #{ARGV[0]}"
+  usage
+end
