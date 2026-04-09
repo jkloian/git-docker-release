@@ -7,7 +7,7 @@ Ruby gem: interactive **git** tags (RC / production) and a **release** pipeline 
 Add to your `Gemfile`:
 
 ```ruby
-gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.1.0"
+gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.1.1"
 ```
 
 Until the first tag exists, use a local path:
