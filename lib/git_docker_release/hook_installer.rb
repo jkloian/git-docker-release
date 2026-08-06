@@ -14,6 +14,7 @@ module GitDockerRelease
       set -euo pipefail
       # #{MARKER} — do not edit; regenerate via:
       #   bundle exec git-docker-release install-hooks
+      # Enforces branch/tag/destination only for `kamal deploy` (see kamal-guard).
       bundle exec git-docker-release kamal-guard
     BASH
 

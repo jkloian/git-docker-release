@@ -14,6 +14,7 @@ RSpec.describe GitDockerRelease::HookInstaller do
       body = File.read(path)
       expect(body).to include(described_class::MARKER)
       expect(body).to include("git-docker-release kamal-guard")
+      expect(body).to include("only for `kamal deploy`")
     end
   end
 

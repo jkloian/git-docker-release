@@ -23,35 +23,65 @@ RSpec.describe GitDockerRelease::KamalGuard do
     YAML
   end
 
-  def with_env(key, value)
-    original = ENV[key]
-    if value.nil?
-      ENV.delete(key)
-    else
-      ENV[key] = value
+  def with_env(vars)
+    originals = vars.keys.to_h { |k| [ k, ENV[k] ] }
+    vars.each do |key, value|
+      if value.nil?
+        ENV.delete(key)
+      else
+        ENV[key] = value
+      end
     end
     yield
   ensure
-    if original.nil?
-      ENV.delete(key)
-    else
-      ENV[key] = original
+    originals.each do |key, value|
+      if value.nil?
+        ENV.delete(key)
+      else
+        ENV[key] = value
+      end
     end
   end
 
-  it "requires KAMAL_DESTINATION" do
+  it "skips when KAMAL_COMMAND is not deploy" do
+    Dir.mktmpdir do |dir|
+      init_repo(dir, branch: "feature", tags: [])
+      with_env("KAMAL_COMMAND" => "app", "KAMAL_DESTINATION" => "production") do
+        result = nil
+        expect {
+          result = described_class.run!(root: dir)
+        }.to output(/kamal-guard: skip.*only enforce deploy/).to_stdout
+        expect(result).to be_nil
+      end
+    end
+  end
+
+  it "skips when KAMAL_COMMAND is unset" do
+    Dir.mktmpdir do |dir|
+      init_repo(dir, branch: "feature", tags: [])
+      with_env("KAMAL_COMMAND" => nil, "KAMAL_DESTINATION" => "staging") do
+        result = nil
+        expect {
+          result = described_class.run!(root: dir)
+        }.to output(/kamal-guard: skip/).to_stdout
+        expect(result).to be_nil
+      end
+    end
+  end
+
+  it "requires KAMAL_DESTINATION for deploy" do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v1.0.0rc1" ])
-      with_env("KAMAL_DESTINATION", nil) do
+      with_env("KAMAL_COMMAND" => "deploy", "KAMAL_DESTINATION" => nil) do
         expect { described_class.run!(root: dir) }.to raise_error(GitDockerRelease::Error, /KAMAL_DESTINATION is unset/)
       end
     end
   end
 
-  it "passes when destination matches branch" do
+  it "passes when destination matches branch on deploy" do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v1.0.0rc1" ])
-      with_env("KAMAL_DESTINATION", "staging") do
+      with_env("KAMAL_COMMAND" => "deploy", "KAMAL_DESTINATION" => "staging") do
         result = nil
         expect { result = described_class.run!(root: dir) }.to output(/kamal-guard ok/).to_stdout
         expect(result.tag).to eq("v1.0.0rc1")
@@ -59,10 +89,10 @@ RSpec.describe GitDockerRelease::KamalGuard do
     end
   end
 
-  it "fails when destination mismatches branch" do
+  it "fails when destination mismatches branch on deploy" do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v1.0.0rc1" ])
-      with_env("KAMAL_DESTINATION", "production") do
+      with_env("KAMAL_COMMAND" => "deploy", "KAMAL_DESTINATION" => "production") do
         expect { described_class.run!(root: dir) }.to raise_error(GitDockerRelease::Error, /does not match branch/)
       end
     end

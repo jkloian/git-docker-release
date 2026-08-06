@@ -7,7 +7,7 @@ Ruby gem: interactive **git** tags (RC / production) and a unified **release** c
 Add to your `Gemfile`:
 
 ```ruby
-gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.2.1"
+gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.2.2"
 ```
 
 Until the first tag exists, use a local path:
@@ -123,7 +123,7 @@ Does **not** run the legacy docker build/push or `assets.command`. Use Kamal bui
 bundle exec git-docker-release install-hooks
 ```
 
-Installs `.kamal/hooks/pre-connect` so raw `bin/kamal deploy -d …` still enforces branch/tag/destination. Use `--force` to replace a custom hook.
+Installs `.kamal/hooks/pre-connect` so raw `bin/kamal deploy -d …` still enforces branch/tag/destination. Other Kamal commands (`app exec`, `logs`, etc.) are not gated — `kamal-guard` no-ops unless `KAMAL_COMMAND=deploy`. Use `--force` to replace a custom hook. Bumping the gem updates behavior without reinstalling the hook.
 
 ## Environment (docker release)
 

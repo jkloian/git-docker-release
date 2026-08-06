@@ -17,6 +17,12 @@ module GitDockerRelease
     end
 
     def run!
+      command = ENV["KAMAL_COMMAND"].to_s.strip
+      unless command == "deploy"
+        puts "kamal-guard: skip (KAMAL_COMMAND=#{command.inspect}, only enforce deploy)"
+        return nil
+      end
+
       destination = ENV["KAMAL_DESTINATION"].to_s.strip
       if destination.empty?
         raise Error, "KAMAL_DESTINATION is unset — refuse to proceed without an explicit Kamal destination"
