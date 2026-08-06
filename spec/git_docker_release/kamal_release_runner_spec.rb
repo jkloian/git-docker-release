@@ -18,7 +18,7 @@ RSpec.describe GitDockerRelease::KamalReleaseRunner do
     end
   end
 
-  it "syncs APP_VERSION and invokes kamal deploy with VERSION" do
+  it "syncs APP_VERSION and invokes kamal deploy with --version" do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v2.0.0rc1" ])
       File.write(File.join(dir, ".release.yml"), <<~YAML)
@@ -47,7 +47,7 @@ RSpec.describe GitDockerRelease::KamalReleaseRunner do
 
       expect { runner.run! }.to output(/Kamal release completed/).to_stdout
       expect(File.read(File.join(dir, "config", "deploy.staging.yml"))).to include("APP_VERSION: v2.0.0rc1")
-      expect(commands.any? { |c| c.include?("deploy -d staging") && c.include?("VERSION=v2.0.0rc1") }).to eq(true)
+      expect(commands.any? { |c| c.include?("deploy -d staging") && c.include?("--version v2.0.0rc1") }).to eq(true)
     end
   end
 end

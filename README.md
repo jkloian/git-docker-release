@@ -7,7 +7,7 @@ Ruby gem: interactive **git** tags (RC / production) and a unified **release** c
 Add to your `Gemfile`:
 
 ```ruby
-gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.2.2"
+gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.2.3"
 ```
 
 Until the first tag exists, use a local path:
@@ -112,7 +112,7 @@ kamal:
 2. Map branch → Kamal destination (`staging` → `-d staging`, `master` → `-d production` by default).
 3. Optionally run CI if history is stale.
 4. Sync `APP_VERSION` in `config/deploy.<destination>.yml` to the HEAD tag (file must already define `env.clear.APP_VERSION`). The bump is **not** auto-committed — commit it when convenient.
-5. Run `bundle exec kamal deploy -d <destination> VERSION=<tag>`.
+5. Run `bundle exec kamal deploy -d <destination> --version <tag>`.
 6. Optionally `git push` branch and tag.
 
 Does **not** run the legacy docker build/push or `assets.command`. Use Kamal builder + app hooks (e.g. `pre-deploy` asset upload) for that.

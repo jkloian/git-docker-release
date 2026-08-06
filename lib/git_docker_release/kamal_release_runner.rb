@@ -73,7 +73,7 @@ module GitDockerRelease
 
     def run_kamal_deploy!(destination, tag)
       base = @config.dig("kamal", "command") || "bundle exec kamal"
-      cmd = "#{base} deploy -d #{Shellwords.escape(destination)} VERSION=#{Shellwords.escape(tag)}"
+      cmd = "#{base} deploy -d #{Shellwords.escape(destination)} --version #{Shellwords.escape(tag)}"
       run_cmd!(cmd)
     end
 
