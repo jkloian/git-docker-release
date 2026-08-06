@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "git_docker_release/version"
+require_relative "git_docker_release/error"
 require_relative "git_docker_release/repo_root"
 require_relative "git_docker_release/ci_history"
 require_relative "git_docker_release/ci_step_summary"

@@ -16,31 +16,36 @@ usage if ARGV.empty?
 
 command = ARGV.shift
 
-case command
-when "tag"
-  cfg = GitDockerRelease::Config.load
-  GitDockerRelease::TagInteractive.run(
-    rc_branch: cfg.dig("branches", "rc") || "staging",
-    production_branch: cfg.dig("branches", "production") || "master",
-    remote: cfg.dig("git", "remote") || "origin"
-  )
-when "release"
-  cfg = GitDockerRelease::Config.load
-  deployer = GitDockerRelease::DeployerResolver.resolve!(cfg)
-  case deployer
-  when "docker"
-    GitDockerRelease::ReleaseRunner.run!
-  when "kamal"
-    GitDockerRelease::KamalReleaseRunner.run!
+begin
+  case command
+  when "tag"
+    cfg = GitDockerRelease::Config.load
+    GitDockerRelease::TagInteractive.run(
+      rc_branch: cfg.dig("branches", "rc") || "staging",
+      production_branch: cfg.dig("branches", "production") || "master",
+      remote: cfg.dig("git", "remote") || "origin"
+    )
+  when "release"
+    cfg = GitDockerRelease::Config.load
+    deployer = GitDockerRelease::DeployerResolver.resolve!(cfg)
+    case deployer
+    when "docker"
+      GitDockerRelease::ReleaseRunner.run!
+    when "kamal"
+      GitDockerRelease::KamalReleaseRunner.run!
+    end
+  when "install-hooks"
+    force = ARGV.delete("--force")
+    GitDockerRelease::HookInstaller.install!(force: !force.nil?)
+  when "kamal-guard"
+    GitDockerRelease::KamalGuard.run!
+  when "-h", "--help"
+    usage
+  else
+    warn "Unknown command: #{command}"
+    usage
   end
-when "install-hooks"
-  force = ARGV.delete("--force")
-  GitDockerRelease::HookInstaller.install!(force: !force.nil?)
-when "kamal-guard"
-  GitDockerRelease::KamalGuard.run!
-when "-h", "--help"
-  usage
-else
-  warn "Unknown command: #{command}"
-  usage
+rescue GitDockerRelease::Error => e
+  warn "Error: #{e.message}"
+  exit 1
 end

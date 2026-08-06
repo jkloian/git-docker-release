@@ -7,7 +7,7 @@ Ruby gem: interactive **git** tags (RC / production) and a unified **release** c
 Add to your `Gemfile`:
 
 ```ruby
-gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.2.0"
+gem "git-docker-release", github: "jkloian/git-docker-release", tag: "v0.2.1"
 ```
 
 Until the first tag exists, use a local path:
@@ -42,6 +42,8 @@ deployer: kamal    # enforce branch/tag, sync APP_VERSION, kamal deploy
 ```
 
 Release fails immediately if `deployer` is missing or not `docker`/`kamal`. There is no auto-detect.
+
+Policy and guard failures print a single line (`Error: …`) and exit 1 — no Ruby backtrace. Unexpected bugs still show a normal stack dump.
 
 ## `bin/ci` and CI history
 

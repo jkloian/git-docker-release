@@ -43,7 +43,7 @@ RSpec.describe GitDockerRelease::KamalGuard do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v1.0.0rc1" ])
       with_env("KAMAL_DESTINATION", nil) do
-        expect { described_class.run!(root: dir) }.to raise_error(/KAMAL_DESTINATION is unset/)
+        expect { described_class.run!(root: dir) }.to raise_error(GitDockerRelease::Error, /KAMAL_DESTINATION is unset/)
       end
     end
   end
@@ -63,7 +63,7 @@ RSpec.describe GitDockerRelease::KamalGuard do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v1.0.0rc1" ])
       with_env("KAMAL_DESTINATION", "production") do
-        expect { described_class.run!(root: dir) }.to raise_error(/does not match branch/)
+        expect { described_class.run!(root: dir) }.to raise_error(GitDockerRelease::Error, /does not match branch/)
       end
     end
   end

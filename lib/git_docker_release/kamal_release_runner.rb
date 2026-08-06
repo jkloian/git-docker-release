@@ -7,6 +7,7 @@ require_relative "app_version_sync"
 require_relative "ci_history"
 require_relative "config"
 require_relative "deploy_guard"
+require_relative "error"
 require_relative "repo_root"
 
 module GitDockerRelease
@@ -67,7 +68,7 @@ module GitDockerRelease
       cmd = @config.dig("ci", "command") || "bin/ci"
       puts "CI is stale for #{branch}; running #{cmd}"
       ok = system(cmd)
-      raise "#{cmd} failed, aborting release" unless ok
+      raise Error, "#{cmd} failed, aborting release" unless ok
     end
 
     def run_kamal_deploy!(destination, tag)
@@ -78,7 +79,7 @@ module GitDockerRelease
 
     def git!(*args)
       stdout, stderr, status = Open3.capture3("git", *args)
-      raise stderr.strip unless status.success?
+      raise Error, stderr.strip unless status.success?
 
       stdout.strip
     end
@@ -96,7 +97,7 @@ module GitDockerRelease
       return if ok
       return if allow_failure
 
-      raise "Command failed: #{display}"
+      raise Error, "Command failed: #{display}"
     end
   end
 end

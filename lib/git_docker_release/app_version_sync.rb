@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "yaml"
+require_relative "error"
 
 module GitDockerRelease
   # Updates env.clear.APP_VERSION in config/deploy.<destination>.yml surgically
@@ -18,7 +19,7 @@ module GitDockerRelease
 
     def sync!
       path = File.join(@root, "config", "deploy.#{@destination}.yml")
-      raise "Missing #{path}" unless File.file?(path)
+      raise Error, "Missing #{path}" unless File.file?(path)
 
       original = File.read(path)
       updated = update_app_version(original)
@@ -36,14 +37,14 @@ module GitDockerRelease
       cfg = YAML.safe_load(content, permitted_classes: [], permitted_symbols: [], aliases: true) || {}
       current = cfg.dig("env", "clear", "APP_VERSION")
       if current.nil?
-        raise "Set env.clear.APP_VERSION in config/deploy.#{@destination}.yml before release"
+        raise Error, "Set env.clear.APP_VERSION in config/deploy.#{@destination}.yml before release"
       end
 
       return content if current.to_s.strip == @tag.to_s
 
       lines = content.lines
       idx = lines.index { |line| line.match?(/\A[[:space:]]*APP_VERSION:[[:space:]]*/) }
-      raise "Could not find APP_VERSION line in config/deploy.#{@destination}.yml" if idx.nil?
+      raise Error, "Could not find APP_VERSION line in config/deploy.#{@destination}.yml" if idx.nil?
 
       indent = lines[idx][/^\s*/]
       lines[idx] = "#{indent}APP_VERSION: #{@tag}\n"

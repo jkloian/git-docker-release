@@ -33,7 +33,7 @@ RSpec.describe GitDockerRelease::HookInstaller do
       File.write(path, "#!/bin/sh\necho custom\n")
       expect {
         described_class.install!(root: dir)
-      }.to raise_error(/Refusing to overwrite custom/)
+      }.to raise_error(GitDockerRelease::Error, /Refusing to overwrite custom/)
     end
   end
 

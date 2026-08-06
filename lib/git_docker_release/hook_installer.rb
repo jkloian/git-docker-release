@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require_relative "error"
 require_relative "repo_root"
 
 module GitDockerRelease
@@ -31,7 +32,7 @@ module GitDockerRelease
       if File.exist?(path) && !force
         existing = File.read(path)
         unless existing.include?(MARKER)
-          raise "Refusing to overwrite custom #{HOOK_REL} (missing gem marker). Re-run with --force to replace."
+          raise Error, "Refusing to overwrite custom #{HOOK_REL} (missing gem marker). Re-run with --force to replace."
         end
       end
 

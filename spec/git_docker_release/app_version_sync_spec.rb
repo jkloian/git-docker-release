@@ -50,7 +50,7 @@ RSpec.describe GitDockerRelease::AppVersionSync do
     Dir.mktmpdir do |dir|
       expect {
         described_class.sync!(root: dir, destination: "staging", tag: "v1.0.0")
-      }.to raise_error(/Missing .*deploy\.staging\.yml/)
+      }.to raise_error(GitDockerRelease::Error, /Missing .*deploy\.staging\.yml/)
     end
   end
 
@@ -61,7 +61,7 @@ RSpec.describe GitDockerRelease::AppVersionSync do
       File.write(File.join(config_dir, "deploy.staging.yml"), "servers: {}\n")
       expect {
         described_class.sync!(root: dir, destination: "staging", tag: "v1.0.0")
-      }.to raise_error(/Set env\.clear\.APP_VERSION/)
+      }.to raise_error(GitDockerRelease::Error, /Set env\.clear\.APP_VERSION/)
     end
   end
 end

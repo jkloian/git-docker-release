@@ -26,11 +26,11 @@ RSpec.describe GitDockerRelease::DeployerResolver do
   end
 
   it "fails fast when missing" do
-    expect { resolve(nil) }.to raise_error(/Set deployer: docker or deployer: kamal/)
-    expect { resolve("") }.to raise_error(/Set deployer: docker or deployer: kamal/)
+    expect { resolve(nil) }.to raise_error(GitDockerRelease::Error, /Set deployer: docker or deployer: kamal/)
+    expect { resolve("") }.to raise_error(GitDockerRelease::Error, /Set deployer: docker or deployer: kamal/)
   end
 
   it "fails fast when invalid" do
-    expect { resolve("heroku") }.to raise_error(/Invalid deployer: "heroku"/)
+    expect { resolve("heroku") }.to raise_error(GitDockerRelease::Error, /Invalid deployer: "heroku"/)
   end
 end

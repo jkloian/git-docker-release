@@ -2,6 +2,7 @@
 
 require_relative "config"
 require_relative "deploy_guard"
+require_relative "error"
 require_relative "repo_root"
 
 module GitDockerRelease
@@ -18,7 +19,7 @@ module GitDockerRelease
     def run!
       destination = ENV["KAMAL_DESTINATION"].to_s.strip
       if destination.empty?
-        raise "KAMAL_DESTINATION is unset — refuse to proceed without an explicit Kamal destination"
+        raise Error, "KAMAL_DESTINATION is unset — refuse to proceed without an explicit Kamal destination"
       end
 
       result = DeployGuard.verify!(root: @root, config: @config, destination: destination)

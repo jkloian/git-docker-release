@@ -2,6 +2,7 @@
 
 require "open3"
 require_relative "config"
+require_relative "error"
 require_relative "repo_root"
 
 module GitDockerRelease
@@ -29,7 +30,7 @@ module GitDockerRelease
 
         tags = tags_for_head
         tag = select_tag_for_branch(branch, tags)
-        raise "No valid release tag found on HEAD for #{branch}" if tag.nil?
+        raise Error, "No valid release tag found on HEAD for #{branch}" if tag.nil?
 
         expected = destination_for_branch(branch)
         if destination.nil? || destination.to_s.strip.empty?
@@ -37,8 +38,8 @@ module GitDockerRelease
         else
           dest = destination.to_s.strip
           unless dest == expected
-            raise "Destination #{dest.inspect} does not match branch #{branch.inspect} " \
-                  "(expected #{expected.inspect})"
+            raise Error, "Destination #{dest.inspect} does not match branch #{branch.inspect} " \
+                         "(expected #{expected.inspect})"
           end
         end
 
@@ -65,7 +66,7 @@ module GitDockerRelease
       elsif branch == production_branch
         @config.dig("kamal", "destinations", "production") || "production"
       else
-        raise "No Kamal destination mapped for branch #{branch.inspect}"
+        raise Error, "No Kamal destination mapped for branch #{branch.inspect}"
       end
     end
 
@@ -75,7 +76,7 @@ module GitDockerRelease
       allowed = [ rc_branch, production_branch ].uniq
       return if allowed.include?(branch)
 
-      raise "Releases can only run from #{allowed.join(' or ')} (current: #{branch})"
+      raise Error, "Releases can only run from #{allowed.join(' or ')} (current: #{branch})"
     end
 
     def select_tag_for_branch(branch, tags)
@@ -97,7 +98,7 @@ module GitDockerRelease
 
     def git!(*args)
       stdout, stderr, status = Open3.capture3("git", *args)
-      raise stderr.strip unless status.success?
+      raise Error, stderr.strip unless status.success?
 
       stdout.strip
     end

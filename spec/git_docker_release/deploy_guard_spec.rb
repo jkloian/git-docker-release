@@ -58,7 +58,7 @@ RSpec.describe GitDockerRelease::DeployGuard do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "feature", tags: [ "v1.0.0" ])
       write_release_yml(dir)
-      expect { described_class.verify!(root: dir) }.to raise_error(/only run from staging or master/)
+      expect { described_class.verify!(root: dir) }.to raise_error(GitDockerRelease::Error, /only run from staging or master/)
     end
   end
 
@@ -66,7 +66,7 @@ RSpec.describe GitDockerRelease::DeployGuard do
     Dir.mktmpdir do |dir|
       init_repo(dir, branch: "staging", tags: [ "v1.0.0" ])
       write_release_yml(dir)
-      expect { described_class.verify!(root: dir) }.to raise_error(/No valid release tag/)
+      expect { described_class.verify!(root: dir) }.to raise_error(GitDockerRelease::Error, /No valid release tag/)
     end
   end
 
@@ -76,7 +76,7 @@ RSpec.describe GitDockerRelease::DeployGuard do
       write_release_yml(dir)
       expect {
         described_class.verify!(root: dir, destination: "production")
-      }.to raise_error(/does not match branch "staging"/)
+      }.to raise_error(GitDockerRelease::Error, /does not match branch "staging"/)
     end
   end
 

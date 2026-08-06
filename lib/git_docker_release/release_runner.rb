@@ -6,6 +6,7 @@ require "dotenv"
 require_relative "ci_history"
 require_relative "config"
 require_relative "deploy_guard"
+require_relative "error"
 require_relative "repo_root"
 
 module GitDockerRelease
@@ -73,12 +74,12 @@ module GitDockerRelease
       cmd = @config.dig("ci", "command") || "bin/ci"
       puts "CI is stale for #{branch}; running #{cmd}"
       ok = system(cmd)
-      raise "#{cmd} failed, aborting release" unless ok
+      raise Error, "#{cmd} failed, aborting release" unless ok
     end
 
     def run_assets!(tag)
       cmd = @config.dig("assets", "command")
-      raise "Configure assets.command in .release.yml" if cmd.nil? || cmd.to_s.empty?
+      raise Error, "Configure assets.command in .release.yml" if cmd.nil? || cmd.to_s.empty?
 
       env = interpolate_env(@config.dig("assets", "env") || {}, tag)
       run_cmd!(cmd, env: env)
@@ -123,8 +124,8 @@ module GitDockerRelease
       registry = @config["registry"] || "ghcr.io"
       token = ENV["GHCR_TOKEN"] || ENV["GITHUB_TOKEN"]
       username = ENV["GHCR_USERNAME"] || ENV["GITHUB_ACTOR"]
-      raise "Set GHCR_TOKEN (or GITHUB_TOKEN) for #{registry} login" if token.to_s.empty?
-      raise "Set GHCR_USERNAME (or GITHUB_ACTOR) for #{registry} login" if username.to_s.empty?
+      raise Error, "Set GHCR_TOKEN (or GITHUB_TOKEN) for #{registry} login" if token.to_s.empty?
+      raise Error, "Set GHCR_USERNAME (or GITHUB_ACTOR) for #{registry} login" if username.to_s.empty?
 
       cmd = %(printf "%s" "#{shell_escape(token)}" | docker login #{registry} -u "#{shell_escape(username)}" --password-stdin)
       run_cmd!(cmd)
@@ -143,14 +144,14 @@ module GitDockerRelease
     def parse_owner_repo(remote)
       cleaned = remote.sub(%r{\Agit@github\.com:}, "").sub(%r{\Ahttps://github\.com/}, "").sub(/\.git\z/, "")
       parts = cleaned.split("/")
-      raise "Unable to infer owner/repo from origin remote: #{remote}" unless parts.length >= 2
+      raise Error, "Unable to infer owner/repo from origin remote: #{remote}" unless parts.length >= 2
 
       [ parts[-2], parts[-1] ]
     end
 
     def git!(*args)
       stdout, stderr, status = Open3.capture3("git", *args)
-      raise stderr.strip unless status.success?
+      raise Error, stderr.strip unless status.success?
 
       stdout.strip
     end
@@ -168,7 +169,7 @@ module GitDockerRelease
       return if ok
       return if allow_failure
 
-      raise "Command failed: #{display}"
+      raise Error, "Command failed: #{display}"
     end
 
     def shell_escape(value)
