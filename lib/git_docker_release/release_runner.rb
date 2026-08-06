@@ -5,13 +5,11 @@ require "shellwords"
 require "dotenv"
 require_relative "ci_history"
 require_relative "config"
+require_relative "deploy_guard"
 require_relative "repo_root"
 
 module GitDockerRelease
   class ReleaseRunner
-    RC_TAG_PATTERN = /^v\d+\.\d+\.\d+rc\d+$/
-    PROD_TAG_PATTERN = /^v\d+\.\d+\.\d+$/
-
     def self.run!(root: nil)
       new(root: root).run!
     end
@@ -25,13 +23,10 @@ module GitDockerRelease
       Dir.chdir(@root) do
         load_env_file
 
-        branch = current_branch
-        ensure_supported_branch!(branch)
-
+        result = DeployGuard.verify!(root: @root, config: @config)
+        branch = result.branch
+        tag = result.tag
         head_sha = git!("rev-parse", "HEAD")
-        tags = tags_for_head
-        tag = select_tag_for_branch(branch, tags)
-        raise "No valid release tag found on HEAD for #{branch}" if tag.nil?
 
         ensure_ci_is_fresh!(branch, head_sha) unless ci_skip?
 
@@ -67,23 +62,8 @@ module GitDockerRelease
       Dotenv.load(path) if File.exist?(path)
     end
 
-    def rc_branch
-      @config.dig("branches", "rc") || "staging"
-    end
-
-    def production_branch
-      @config.dig("branches", "production") || "master"
-    end
-
     def ci_skip?
       @config.dig("ci", "skip") == true
-    end
-
-    def ensure_supported_branch!(branch)
-      allowed = [ rc_branch, production_branch ].uniq
-      return if allowed.include?(branch)
-
-      raise "Releases can only run from #{allowed.join(' or ')} (current: #{branch})"
     end
 
     def ensure_ci_is_fresh!(branch, head_sha)
@@ -94,19 +74,6 @@ module GitDockerRelease
       puts "CI is stale for #{branch}; running #{cmd}"
       ok = system(cmd)
       raise "#{cmd} failed, aborting release" unless ok
-    end
-
-    def select_tag_for_branch(branch, tags)
-      if branch == rc_branch
-        tags.find { |t| t.match?(RC_TAG_PATTERN) }
-      else
-        tags.find { |t| t.match?(PROD_TAG_PATTERN) && !t.include?("rc") }
-      end
-    end
-
-    def tags_for_head
-      output = git!("tag", "--points-at", "HEAD")
-      output.split("\n").map(&:strip).reject(&:empty?)
     end
 
     def run_assets!(tag)
@@ -179,10 +146,6 @@ module GitDockerRelease
       raise "Unable to infer owner/repo from origin remote: #{remote}" unless parts.length >= 2
 
       [ parts[-2], parts[-1] ]
-    end
-
-    def current_branch
-      git!("branch", "--show-current")
     end
 
     def git!(*args)

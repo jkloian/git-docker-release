@@ -4,15 +4,19 @@
 require "git_docker_release"
 
 def usage
-  warn "Usage: git-docker-release tag|release"
-  warn "  tag     — interactive RC / production tagging (reads .release.yml for branch names)"
-  warn "  release — build assets, docker image, push to registry (requires tag on HEAD)"
+  warn "Usage: git-docker-release <command>"
+  warn "  tag            — interactive RC / production tagging (reads .release.yml for branch names)"
+  warn "  release        — release via deployer: docker|kamal in .release.yml (requires tag on HEAD)"
+  warn "  install-hooks  — install .kamal/hooks/pre-connect Kamal guard (--force to overwrite custom)"
+  warn "  kamal-guard    — enforce branch/tag/destination (used by pre-connect; needs KAMAL_DESTINATION)"
   exit 1
 end
 
 usage if ARGV.empty?
 
-case ARGV[0]
+command = ARGV.shift
+
+case command
 when "tag"
   cfg = GitDockerRelease::Config.load
   GitDockerRelease::TagInteractive.run(
@@ -21,10 +25,22 @@ when "tag"
     remote: cfg.dig("git", "remote") || "origin"
   )
 when "release"
-  GitDockerRelease::ReleaseRunner.run!
+  cfg = GitDockerRelease::Config.load
+  deployer = GitDockerRelease::DeployerResolver.resolve!(cfg)
+  case deployer
+  when "docker"
+    GitDockerRelease::ReleaseRunner.run!
+  when "kamal"
+    GitDockerRelease::KamalReleaseRunner.run!
+  end
+when "install-hooks"
+  force = ARGV.delete("--force")
+  GitDockerRelease::HookInstaller.install!(force: !force.nil?)
+when "kamal-guard"
+  GitDockerRelease::KamalGuard.run!
 when "-h", "--help"
   usage
 else
-  warn "Unknown command: #{ARGV[0]}"
+  warn "Unknown command: #{command}"
   usage
 end

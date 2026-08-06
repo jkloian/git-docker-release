@@ -35,6 +35,15 @@ module GitDockerRelease
         "push_branch" => true,
         "push_tag" => true,
         "remote" => "origin"
+      },
+      # deployer is required in .release.yml (docker | kamal) — no default
+      "kamal" => {
+        "destinations" => {
+          "rc" => "staging",
+          "production" => "production"
+        },
+        "sync_app_version" => true,
+        "command" => "bundle exec kamal"
       }
     }.freeze
 

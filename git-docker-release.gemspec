@@ -6,8 +6,8 @@ Gem::Specification.new do |spec|
   spec.name = "git-docker-release"
   spec.version = GitDockerRelease::VERSION
   spec.authors = [ "jkloian" ]
-  spec.summary = "Interactive git tags and local Docker image release pipeline for Rails-style repos"
-  spec.description = spec.summary
+  spec.summary = "Interactive git tags and Docker or Kamal release pipeline for Rails-style repos"
+  spec.description = "Enforces RC/production tagging semantics and runs either a local Docker image release or a Kamal deploy from a single release command."
   spec.homepage = "https://github.com/jkloian/git-docker-release"
   spec.license = "MIT"
 
