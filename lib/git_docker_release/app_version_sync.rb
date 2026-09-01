@@ -42,12 +42,12 @@ module GitDockerRelease
 
       return content if current.to_s.strip == @tag.to_s
 
-      lines = content.lines
-      idx = lines.index { |line| line.match?(/\A[[:space:]]*APP_VERSION:[[:space:]]*/) }
-      raise Error, "Could not find APP_VERSION line in config/deploy.#{@destination}.yml" if idx.nil?
+      lines = content.lines.map do |line|
+        next line unless line.match?(/\A[[:space:]]*APP_VERSION:[[:space:]]*/)
 
-      indent = lines[idx][/^\s*/]
-      lines[idx] = "#{indent}APP_VERSION: #{@tag}\n"
+        indent = line[/^\s*/]
+        "#{indent}APP_VERSION: #{@tag}\n"
+      end
       lines.join
     end
   end

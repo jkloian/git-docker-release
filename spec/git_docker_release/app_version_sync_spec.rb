@@ -23,6 +23,25 @@ RSpec.describe GitDockerRelease::AppVersionSync do
     path
   end
 
+  it "updates all APP_VERSION lines when builder args also define it" do
+    Dir.mktmpdir do |dir|
+      config_dir = File.join(dir, "config")
+      FileUtils.mkdir_p(config_dir)
+      path = File.join(config_dir, "deploy.staging.yml")
+      File.write(path, <<~YAML)
+        builder:
+          args:
+            APP_VERSION: v1.0.0rc1
+        env:
+          clear:
+            APP_VERSION: v1.0.0rc1
+      YAML
+      described_class.sync!(root: dir, destination: "staging", tag: "v1.0.0rc2")
+      content = File.read(path)
+      expect(content.scan(/APP_VERSION: v1\.0\.0rc2/).size).to eq(2)
+    end
+  end
+
   it "updates APP_VERSION when different" do
     Dir.mktmpdir do |dir|
       path = write_deploy(dir, "staging", "v1.0.0rc1")
